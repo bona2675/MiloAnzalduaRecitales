@@ -1,105 +1,122 @@
 
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Prueba SSN</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Enviar mensaje</title>
 
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 500px;
-            margin: 60px auto;
-            padding: 20px;
-        }
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 420px;
+      margin: 40px auto;
+      padding: 20px;
+    }
 
-        input, button {
-            padding: 12px;
-            box-sizing: border-box;
-            margin-bottom: 12px;
-        }
+    input, textarea, button {
+      box-sizing: border-box;
+      width: 100%;
+      padding: 12px;
+      margin: 8px 0;
+      font-size: 16px;
+    }
 
-        input {
-            width: 100%;
-        }
+    textarea {
+      height: 110px;
+      resize: vertical;
+    }
 
-        button {
-            cursor: pointer;
-        }
-    </style>
+    button {
+      cursor: pointer;
+    }
+
+    #estado {
+      margin-top: 15px;
+    }
+  </style>
 </head>
 
 <body>
 
-    <h2>Enviar mensaje a SSN</h2>
+  <h2>Enviar mensaje</h2>
 
-    <input
-        type="text"
-        id="nombre"
-        placeholder="Nombre"
-        value="Espectador de prueba"
-    >
+  <input
+    type="text"
+    id="nombre"
+    placeholder="Tu nombre"
+  >
 
-    <input
-        type="text"
-        id="mensaje"
-        placeholder="Escribe tu mensaje..."
-    >
+  <textarea
+    id="mensaje"
+    placeholder="Escribe tu mensaje"
+  ></textarea>
 
-    <button onclick="enviarMensaje()">
-        Enviar mensaje
-    </button>
+  <button onclick="enviarMensaje()">
+    Enviar
+  </button>
 
-    <p id="estado">Preparado.</p>
+  <p id="estado"></p>
 
-    <script>
+  <script>
 
-        const SESSION_ID = "bFj3Rc3HhU";
+    const SESSION_ID = "bFj3Rc3HhUD";
 
-        function enviarMensaje() {
+    function enviarMensaje() {
 
-            const nombre = document.getElementById("nombre").value.trim();
-            const mensaje = document.getElementById("mensaje").value.trim();
-            const estado = document.getElementById("estado");
+      const nombre = document.getElementById("nombre").value.trim();
+      const mensaje = document.getElementById("mensaje").value.trim();
+      const estado = document.getElementById("estado");
 
-            if (!nombre || !mensaje) {
-                estado.textContent = "Completa los datos.";
-                return;
-            }
+      if (!nombre || !mensaje) {
+        estado.textContent = "Escribe tu nombre y mensaje.";
+        return;
+      }
 
-            estado.textContent = "Conectando...";
+      estado.textContent = "Conectando con SSN...";
 
-            const socket = new WebSocket(
-                "wss://io.socialstream.ninja/join/" + SESSION_ID
-            );
+      const socket = new WebSocket(
+        "wss://io.socialstream.ninja:443"
+      );
 
-            socket.onopen = function() {
+      socket.onopen = function() {
 
-                const contenido = {
-                    chatname: nombre,
-                    chatmessage: mensaje,
-                    type: "external"
-                };
+        const contenido = {
+          chatname: nombre,
+          chatmessage: mensaje,
+          type: "twitch",
+          hasDonation: "",
+          membership: "",
+          chatimg: "",
+          nameColor: "",
+          eventType: false,
+          contentimg: "",
+          question: false
+        };
 
-                socket.send(JSON.stringify({
-                    action: "extContent",
-                    value: JSON.stringify(contenido)
-                }));
+        const comando = {
+          action: "extContent",
+          apiid: SESSION_ID,
+          value: JSON.stringify(contenido)
+        };
 
-                estado.textContent = "Comando enviado a SSN.";
+        socket.send(JSON.stringify(comando));
 
-                socket.close();
-            };
+        estado.textContent = "Mensaje enviado a SSN.";
 
-            socket.onerror = function() {
-                estado.textContent = "Error de conexión.";
-            };
+        socket.close();
+      };
 
-        }
+      socket.onerror = function() {
+        estado.textContent = "Error de conexión con SSN.";
+      };
 
-    </script>
+      socket.onclose = function() {
+        // La conexión se cierra después del envío.
+      };
+    }
+
+  </script>
 
 </body>
 </html>
