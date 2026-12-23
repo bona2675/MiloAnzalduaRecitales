@@ -1,12 +1,96 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="es">
+
 <head>
-<title>Page Title</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Prueba SSN</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 500px;
+            margin: 60px auto;
+            padding: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            margin-bottom: 12px;
+        }
+
+        button {
+            padding: 12px 20px;
+            cursor: pointer;
+        }
+
+        #estado {
+            margin-top: 20px;
+        }
+    </style>
 </head>
+
 <body>
 
-<h1>This is a Heading</h1>
-<p>This is a paragraph.</p>
+    <h2>Enviar mensaje a SSN</h2>
+
+    <input
+        type="text"
+        id="mensaje"
+        placeholder="Escribe tu mensaje..."
+    >
+
+    <button onclick="enviarMensaje()">
+        Enviar mensaje
+    </button>
+
+    <p id="estado"></p>
+
+    <script>
+
+        const SESSION_ID = "bFj3Rc3HhU";
+
+        function enviarMensaje() {
+
+            const mensaje = document
+                .getElementById("mensaje")
+                .value.trim();
+
+            const estado = document.getElementById("estado");
+
+            if (!mensaje) {
+                estado.textContent = "Escribe un mensaje.";
+                return;
+            }
+
+            const url =
+                "https://api.vdo.ninja/" +
+                SESSION_ID +
+                "/sendChat/null/" +
+                encodeURIComponent(mensaje);
+
+            estado.textContent = "Enviando...";
+
+            fetch(url)
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error("Error HTTP");
+                    }
+
+                    estado.textContent = "Mensaje enviado.";
+                })
+                .catch(error => {
+                    estado.textContent =
+                        "No se pudo confirmar el envío.";
+                    console.error(error);
+                });
+
+        }
+
+    </script>
 
 </body>
 </html>
