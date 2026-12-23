@@ -5,7 +5,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Prueba SSN</title>
 
     <style>
@@ -16,27 +15,32 @@
             padding: 20px;
         }
 
-        input {
-            width: 100%;
+        input, button {
             padding: 12px;
             box-sizing: border-box;
             margin-bottom: 12px;
         }
 
-        button {
-            padding: 12px 20px;
-            cursor: pointer;
+        input {
+            width: 100%;
         }
 
-        #estado {
-            margin-top: 20px;
+        button {
+            cursor: pointer;
         }
     </style>
 </head>
 
 <body>
 
-    <h2>Mi página de mensajes</h2>
+    <h2>Enviar mensaje a SSN</h2>
+
+    <input
+        type="text"
+        id="nombre"
+        placeholder="Nombre"
+        value="Espectador de prueba"
+    >
 
     <input
         type="text"
@@ -45,7 +49,7 @@
     >
 
     <button onclick="enviarMensaje()">
-        Enviar a SSN
+        Enviar mensaje
     </button>
 
     <p id="estado">Preparado.</p>
@@ -56,18 +60,16 @@
 
         function enviarMensaje() {
 
-            const mensaje = document
-                .getElementById("mensaje")
-                .value.trim();
-
+            const nombre = document.getElementById("nombre").value.trim();
+            const mensaje = document.getElementById("mensaje").value.trim();
             const estado = document.getElementById("estado");
 
-            if (!mensaje) {
-                estado.textContent = "Escribe un mensaje.";
+            if (!nombre || !mensaje) {
+                estado.textContent = "Completa los datos.";
                 return;
             }
 
-            estado.textContent = "Conectando con SSN...";
+            estado.textContent = "Conectando...";
 
             const socket = new WebSocket(
                 "wss://io.socialstream.ninja/join/" + SESSION_ID
@@ -75,23 +77,24 @@
 
             socket.onopen = function() {
 
+                const contenido = {
+                    chatname: nombre,
+                    chatmessage: mensaje,
+                    type: "external"
+                };
+
                 socket.send(JSON.stringify({
-                    action: "sendChat",
-                    value: mensaje
+                    action: "extContent",
+                    value: JSON.stringify(contenido)
                 }));
 
-                estado.textContent = "Mensaje enviado a SSN.";
+                estado.textContent = "Comando enviado a SSN.";
 
                 socket.close();
-
             };
 
             socket.onerror = function() {
                 estado.textContent = "Error de conexión.";
-            };
-
-            socket.onclose = function() {
-                console.log("Conexión cerrada.");
             };
 
         }
