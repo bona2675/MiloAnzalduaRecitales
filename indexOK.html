@@ -1,0 +1,84 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enviar mensaje a SSN</title>
+</head>
+<body>
+
+    <h2>Enviar mensaje</h2>
+
+    <input
+        id="nombre"
+        type="text"
+        placeholder="Tu nombre"
+    >
+
+    <br><br>
+
+    <textarea
+        id="mensaje"
+        placeholder="Escribe tu mensaje"
+    ></textarea>
+
+    <br><br>
+
+    <button onclick="enviarMensaje()">
+        Enviar
+    </button>
+
+    <p id="estado"></p>
+
+    <script>
+
+        async function enviarMensaje() {
+
+            const nombre = document.getElementById("nombre").value;
+            const mensaje = document.getElementById("mensaje").value;
+            const estado = document.getElementById("estado");
+
+            if (!nombre.trim() || !mensaje.trim()) {
+                estado.textContent = "Completa ambos campos.";
+                return;
+            }
+
+            const contenido = {
+                chatname: nombre,
+                chatmessage: mensaje,
+                type: "external"
+            };
+
+            try {
+
+                const respuesta = await fetch(
+                    "https://io.socialstream.ninja/bFj3Rc3HhU",
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            action: "extContent",
+                            value: JSON.stringify(contenido)
+                        })
+                    }
+                );
+
+                estado.textContent = respuesta.ok
+                    ? "Petición enviada. Revisa SSN."
+                    : "Error HTTP: " + respuesta.status;
+
+            } catch (error) {
+
+                estado.textContent = "Error: " + error.message;
+                console.error(error);
+
+            }
+        }
+
+    </script>
+
+</body>
+</html>
