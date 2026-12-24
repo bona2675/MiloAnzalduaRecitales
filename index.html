@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="es">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Enviar mensaje a SSN</title>
+    <title>Enviar mensaje y reacciones a SSN</title>
 </head>
 <body>
 
@@ -26,34 +25,28 @@
     <br><br>
 
     <button onclick="enviarMensaje()">
-        Enviar
+        Enviar mensaje
     </button>
+
+    <hr>
+
+    <h3>Reacciones rápidas</h3>
+    <button onclick="enviarReaccion('❤️')">❤️</button>
+    <button onclick="enviarReaccion('🔥')">🔥</button>
+    <button onclick="enviarReaccion('👏')">👏</button>
+    <button onclick="enviarReaccion('😂')">😂</button>
+    <button onclick="enviarReaccion('🎉')">🎉</button>
 
     <p id="estado"></p>
 
     <script>
-
-        async function enviarMensaje() {
-
-            const nombre = document.getElementById("nombre").value;
-            const mensaje = document.getElementById("mensaje").value;
+        // 1. Función central que hace el envío a SSN (sirve para mensajes y reacciones)
+        async function enviarPayload(contenido) {
             const estado = document.getElementById("estado");
 
-            if (!nombre.trim() || !mensaje.trim()) {
-                estado.textContent = "Completa ambos campos.";
-                return;
-            }
-
-            const contenido = {
-                chatname: nombre,
-                chatmessage: mensaje,
-                type: "external"
-            };
-
             try {
-
                 const respuesta = await fetch(
-                    "https://io.socialstream.ninja/bFj3Rc3HhU",
+                    "https://socialstream.ninja", // <-- REEMPLAZA MyID CON TU ID
                     {
                         method: "POST",
                         headers: {
@@ -71,13 +64,43 @@
                     : "Error HTTP: " + respuesta.status;
 
             } catch (error) {
-
                 estado.textContent = "Error: " + error.message;
                 console.error(error);
-
             }
         }
 
+        // 2. Tu función original para enviar mensajes de texto
+        function enviarMensaje() {
+            const nombre = document.getElementById("nombre").value;
+            const mensaje = document.getElementById("mensaje").value;
+            const estado = document.getElementById("estado");
+
+            if (!nombre.trim() || !mensaje.trim()) {
+                estado.textContent = "Completa ambos campos.";
+                return;
+            }
+
+            enviarPayload({
+                chatname: nombre,
+                chatmessage: mensaje,
+                type: "external"
+            });
+        }
+
+        // 3. Nueva función para enviar reacciones al Reactions Layer
+        function enviarReaccion(emoji) {
+            const nombre = document.getElementById("nombre").value.trim() || "Anónimo";
+
+            enviarPayload({
+                type: "external",
+                event: "reaction",
+                chatname: nombre,
+                chatmessage: emoji,
+                meta: {
+                    reactionType: emoji
+                }
+            });
+        }
     </script>
 
 </body>
